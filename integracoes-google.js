@@ -785,6 +785,18 @@
     l.forEach(function (c, k) { if (c.plOrder !== k + 1) os.upsert('courses', Object.assign({}, c, { plOrder: k + 1 }), c.name); });
   };
 
+  // Trilha Claude Academy (Biblioteca): ordem manual dos cursos (campo trailOrder)
+  css.textContent += '.course-card .trail-n{width:32px;height:32px;font-size:16px;background:var(--accent);color:#fff;margin-right:8px;flex:none}';
+  window.__trMove = function (id, dir) {
+    var os = LOS(); if (!os) return;
+    var l = os.get().courses.filter(function (c) { return /claude academy/i.test(c.institution || '') && c.status !== 'cancelado'; }).sort(function (a, b) {
+      return ((a.trailOrder === undefined ? 1e9 : a.trailOrder) - (b.trailOrder === undefined ? 1e9 : b.trailOrder)) || String(a.notes || '').localeCompare(String(b.notes || ''), 'pt-BR', { numeric: true }) || String(a.startDate || '9999').localeCompare(String(b.startDate || '9999')) || a.name.localeCompare(b.name);
+    }), i = l.findIndex(function (x) { return x.id === id; }), j = i + dir;
+    if (i < 0 || j < 0 || j >= l.length) return;
+    l.splice(j, 0, l.splice(i, 1)[0]);
+    l.forEach(function (c, k) { if (c.trailOrder !== k + 1) os.upsert('courses', Object.assign({}, c, { trailOrder: k + 1 }), c.name); });
+  };
+
   // Uma vez só: vídeos importados do YouTube saem da fila (a importação antiga colocava todos nela)
   function unqueueYT() {
     var os = LOS(); if (!os || S.ytUnqueued) return; var n = 0;
