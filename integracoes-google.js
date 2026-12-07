@@ -761,8 +761,19 @@
     '.obj-tasks{margin-top:4px;font-size:12px;color:var(--muted,#93a1b8)}' +
     'body.gfoco .gkpi,body.gfoco .gbanner{display:none!important}' +
     'body.garch [data-testid=add-goal],body.garch [data-testid=objective-carry],body.garch [data-testid=objective-delete],body.garch [data-testid=objective-notdone],body.garch [aria-label="Subir meta"],body.garch [aria-label="Descer meta"],body.garch [data-testid=objective-detail] .od-actions,body.garch .obj-card .btn:not([data-testid=objective-collapse]),body.garch .goal-li .btn,body.garch .goal-li input,body.garch .goal-li select,body.garch .goal-li .icon-btn:not([aria-label="Histórico"]):not([aria-label="Recolher ou expandir"]){display:none!important}';
-  window.__gfoco = function () { var on = !document.body.classList.contains('gfoco'); document.body.classList.toggle('gfoco', on); localStorage.setItem('los:foco', on ? '1' : ''); };
-  if (localStorage.getItem('los:foco')) document.body.classList.add('gfoco');
+  css.textContent += '.obp{display:flex;flex-direction:column;gap:14px}' +
+    '.obp-foco{border:1px solid var(--warn,#e0a93b);border-radius:14px;padding:12px 14px;background:var(--panel,#141c2c)}.obp-ft{font-weight:800;margin-bottom:8px}' +
+    '.obp-fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:4px 16px}.obp-fi{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:4px 0;border-bottom:1px solid var(--line,#33415533)}.obp-fi i{width:10px;height:10px;border-radius:50%;flex:none}.obp-fi em{font-style:normal;color:var(--muted,#93a1b8);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}' +
+    '.obp-card{border:1px solid var(--line,#33415588);border-left:9px solid var(--oc);border-radius:16px;padding:14px 16px;background:var(--panel,#141c2c)}' +
+    '.obp-h{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.obp-ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;flex:none}.obp-ring span{width:48px;height:48px;border-radius:50%;background:var(--panel,#141c2c);display:grid;place-items:center;font-weight:800;font-size:14px}' +
+    '.obp-cat{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--oc)}.obp-name{font-size:20px;font-weight:800;line-height:1.2}.obp-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}' +
+    '.obp-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}.obp-lv{background:var(--panel-2,#0f1626);border-radius:12px;padding:8px 10px}.obp-lvt{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--oc);margin-bottom:6px}' +
+    '.obp-row{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line,#33415522)}.obp-row:last-child{border-bottom:0}.obp-nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.obp-nm.done{text-decoration:line-through;opacity:.6}' +
+    '.obp-bar{height:5px;border-radius:3px;background:var(--line,#33415566);margin-top:3px;overflow:hidden}.obp-bar i{display:block;height:100%}.obp-pc{font-size:12px;font-weight:700;min-width:34px;text-align:right}.obp-dt{font-size:12px;color:var(--muted,#93a1b8);min-width:40px;text-align:right}.obp-dt.late{color:var(--bad,#e25555);font-weight:700}' +
+    '.obp-chk{width:22px;height:22px;border-radius:6px;border:2px solid var(--oc,#7d93e0);background:transparent;color:#fff;font-weight:800;font-size:14px;line-height:1;display:grid;place-items:center;flex:none;cursor:pointer;padding:0}.obp-chk.on{background:var(--ok,#2bb5a0);border-color:var(--ok,#2bb5a0)}' +
+    'body.garch .obp-card .btn,body.garch .obp-row .icon-btn{display:none!important}body.garch .obp-chk{pointer-events:none}';
+  window.__gfoco = function () { var on = !document.body.classList.contains('gfoco'); document.body.classList.toggle('gfoco', on); localStorage.setItem('los:foco', on ? '1' : '0'); };
+  if (localStorage.getItem('los:foco') !== '0') document.body.classList.add('gfoco');
   if (localStorage.getItem('los:gsort') === 'padrao' && !localStorage.getItem('los:gsort-mig')) { localStorage.setItem('los:gsort', 'manual'); localStorage.setItem('los:gsort-mig', '1'); }
 
   // Ordem manual das metas dentro do objetivo (campo ord)
