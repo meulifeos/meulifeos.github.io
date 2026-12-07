@@ -737,13 +737,14 @@
     var kids = all.filter(function (x) { return x.parentId === g.id; });
     var desc = [], ids = {}; ids[g.id] = 1;
     for (var ch = true; ch;) { ch = false; all.forEach(function (x) { if (x.parentId && ids[x.parentId] && !ids[x.id]) { ids[x.id] = 1; desc.push(x); ch = true; } }); }
-    if (!window.confirm('Apagar o objetivo "' + g.name + '"?' + (desc.length ? '\n\nEle tem ' + desc.length + ' meta(s) dentro.' : ''))) return;
+    if (!window.confirm('Apagar o objetivo "' + g.name + '"?' + (desc.length ? '\n\nEle tem ' + desc.length + ' meta(s) dentro.' : ''))) return false;
     var delAll = false;
     if (desc.length) delAll = window.confirm('Apagar também as ' + desc.length + ' meta(s) de dentro?\n\nOK = apaga o objetivo E as metas.\nCancelar = apaga só o objetivo e as metas ficam soltas (sem objetivo).');
     if (delAll) desc.forEach(function (x) { os.remove('goals', x.id, x.name); });
     else kids.forEach(function (x) { var n = Object.assign({}, x); delete n.parentId; os.upsert('goals', n, x.name); });
     os.remove('goals', g.id, g.name);
     toast('Objetivo "' + g.name + '" apagado' + (delAll ? ' com as metas.' : '.'));
+    return true;
   };
 
   // Recolher / expandir objetivos e metas (guardado neste aparelho)
@@ -757,9 +758,10 @@
   // Ordem manual das metas dentro do objetivo (campo ord)
   window.__goalMove = function (id, dir) {
     var os = LOS(); if (!os) return; var all = os.get().goals, g = all.find(function (x) { return x.id === id; }); if (!g) return;
-    var sib = all.filter(function (x) { return (x.parentId || '') === (g.parentId || '') && x.year === g.year; })
-      .map(function (x, i) { return { x: x, i: i }; })
-      .sort(function (a, b) { return ((a.x.ord === undefined ? 1e9 : a.x.ord) - (b.x.ord === undefined ? 1e9 : b.x.ord)) || String(a.x.dueDate || '9999').localeCompare(String(b.x.dueDate || '9999')) || (a.i - b.i); })
+    var isO = g.level === 'objetivo';
+    var sib = all.filter(function (x) { return (x.parentId || '') === (g.parentId || '') && x.year === g.year && ((x.level === 'objetivo') === isO); })
+      .map(function (x, i) { return { x: x, i: all.indexOf(x) }; })
+      .sort(function (a, b) { return ((a.x.ord === undefined ? 1e9 : a.x.ord) - (b.x.ord === undefined ? 1e9 : b.x.ord)) || (isO ? 0 : String(a.x.dueDate || '9999').localeCompare(String(b.x.dueDate || '9999'))) || (a.i - b.i); })
       .map(function (o) { return o.x; });
     var i = sib.findIndex(function (x) { return x.id === id; }), j = i + dir; if (i < 0 || j < 0 || j >= sib.length) return;
     sib.splice(j, 0, sib.splice(i, 1)[0]);
@@ -774,7 +776,10 @@
     else { var mx = plList().reduce(function (m, x) { return Math.max(m, x.plOrder); }, 0); os.upsert('courses', Object.assign({}, c, { plOrder: mx + 1 }), c.name); toast('"' + c.name + '" entrou na sua playlist.'); }
   };
   window.__plMove = function (id, dir) {
-    var os = LOS(); if (!os) return; var l = plList(), i = l.findIndex(function (x) { return x.id === id; }), j = i + dir;
+    var os = LOS(); if (!os) return;
+    var l = os.get().courses.filter(function (c) { return c.status === 'planejado' || c.status === 'em_andamento'; }).sort(function (a, b) {
+      return ((a.plOrder === undefined ? 1e9 : a.plOrder) - (b.plOrder === undefined ? 1e9 : b.plOrder)) || String(a.startDate || '9999').localeCompare(String(b.startDate || '9999')) || a.name.localeCompare(b.name);
+    }), i = l.findIndex(function (x) { return x.id === id; }), j = i + dir;
     if (i < 0 || j < 0 || j >= l.length) return;
     l.splice(j, 0, l.splice(i, 1)[0]);
     l.forEach(function (c, k) { if (c.plOrder !== k + 1) os.upsert('courses', Object.assign({}, c, { plOrder: k + 1 }), c.name); });
