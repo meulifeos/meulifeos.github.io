@@ -755,6 +755,16 @@
     localStorage.setItem('los:gcol', JSON.stringify(m)); window.dispatchEvent(new Event('los:gcol'));
   };
 
+  // Cartão do objetivo mostra as metas na tela; modo foco; ano arquivado (só consulta)
+  css.textContent += '.obj-metas{margin-top:8px;border-top:1px solid var(--line,#33415566);padding-top:6px;display:flex;flex-direction:column;gap:3px;max-height:340px;overflow:auto}' +
+    '.obj-meta{display:flex;gap:6px;align-items:baseline;font-size:12.5px;line-height:1.35}.obj-meta em{font-style:normal;color:var(--muted,#93a1b8);white-space:nowrap;font-size:11.5px}' +
+    '.obj-tasks{margin-top:4px;font-size:12px;color:var(--muted,#93a1b8)}' +
+    'body.gfoco .gkpi,body.gfoco .gbanner{display:none!important}' +
+    'body.garch [data-testid=add-goal],body.garch [data-testid=objective-carry],body.garch [data-testid=objective-delete],body.garch [data-testid=objective-notdone],body.garch [aria-label="Subir meta"],body.garch [aria-label="Descer meta"],body.garch [data-testid=objective-detail] .od-actions,body.garch .obj-card .btn:not([data-testid=objective-collapse]),body.garch .goal-li .btn,body.garch .goal-li input,body.garch .goal-li select,body.garch .goal-li .icon-btn:not([aria-label="Histórico"]):not([aria-label="Recolher ou expandir"]){display:none!important}';
+  window.__gfoco = function () { var on = !document.body.classList.contains('gfoco'); document.body.classList.toggle('gfoco', on); localStorage.setItem('los:foco', on ? '1' : ''); };
+  if (localStorage.getItem('los:foco')) document.body.classList.add('gfoco');
+  if (localStorage.getItem('los:gsort') === 'padrao' && !localStorage.getItem('los:gsort-mig')) { localStorage.setItem('los:gsort', 'manual'); localStorage.setItem('los:gsort-mig', '1'); }
+
   // Ordem manual das metas dentro do objetivo (campo ord)
   window.__goalMove = function (id, dir) {
     var os = LOS(); if (!os) return; var all = os.get().goals, g = all.find(function (x) { return x.id === id; }); if (!g) return;
