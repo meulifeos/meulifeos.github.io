@@ -140,6 +140,7 @@
     ensureTC(function () { silent = true; try { TC.requestAccessToken({ prompt: '' }); } catch (e) { silent = false; } });
   }
   document.addEventListener('pointerdown', refreshOnTap, true);
+  window.addEventListener('focus', refreshOnTap); document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshOnTap(); }); setTimeout(refreshOnTap, 3000); setInterval(refreshOnTap, 5 * 60000);
   async function loadEmail() {
     try { var c = await gfetch('https://www.googleapis.com/calendar/v3/calendars/primary'); S.email = c && c.id; save(); } catch (e) {}
   }
