@@ -806,6 +806,15 @@
     l.forEach(function (c, k) { if (c.plOrder !== k + 1) os.upsert('courses', Object.assign({}, c, { plOrder: k + 1 }), c.name); });
   };
 
+  // v25: tarefas (lista agrupada, dias marcados, form compacto), cabecalho maior, duplicar curso
+  css.textContent += '.brand-name{font-size:1.35em!important;font-weight:800}.task-quick select{width:auto;min-width:96px}.task-quick select[name=quick-time]{min-width:128px}.task-quick select[name=quick-prio],.task-quick select[aria-label*=rioridade]{min-width:112px}.task-day.has{border-color:color-mix(in srgb,var(--accent) 70%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--panel))}.task-day{position:relative}.task-day .td-n{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:10px;font-weight:700;min-width:16px;height:16px;line-height:16px;text-align:center;border-radius:8px;background:var(--accent);color:#fff;padding:0 3px}.tk-sub{font-size:12px;font-weight:700;color:var(--muted,#94a3b8);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--line)}.task-list{max-height:52vh;overflow:auto}';
+  css.textContent += 'main:has(.task-quick) .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}main:has(.task-quick) .grid.g4 .card.kpi{padding:8px 10px;min-height:0}main:has(.task-quick) .grid.g4 .card.kpi *{font-size:inherit}main:has(.task-quick) .grid.g4 .card.kpi .big,main:has(.task-quick) .grid.g4 .card.kpi .value{font-size:20px!important;line-height:1.1}main:has(.task-quick) .grid.g4 .card.kpi .small,main:has(.task-quick) .grid.g4 .card.kpi .foot{font-size:11px!important}.task-quick input[type=date]{width:140px;flex:0 0 auto}.task-quick{gap:6px}@media (max-width:700px){main:has(.task-quick) .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}';
+  window.__dupCourse = function (id) {
+    var os = LOS(); if (!os) return;
+    var c = os.get().courses.find(function (x) { return x.id === id; }); if (!c) return;
+    var n = Object.assign({}, c, { id: os.id(), name: c.name + ' (cópia)', status: 'planejado', startDate: undefined, endDate: undefined, completedAt: undefined, plOrder: undefined, trailOrder: undefined });
+    os.upsert('courses', n, n.name);
+  };
   // Trilha Claude Academy (Biblioteca): ordem manual dos cursos (campo trailOrder)
   css.textContent += '.course-card .trail-n{width:32px;height:32px;font-size:16px;background:var(--accent);color:#fff;margin-right:8px;flex:none}';
   window.__trMove = function (id, dir) {
