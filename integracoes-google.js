@@ -458,7 +458,7 @@
     var present = {}, meta = {};
     for (var a = 0; a < lists.length; a++) {
       var vids = await ytItems(lists[a].id);
-      vids.forEach(function (v) { if (!present[v.id]) { present[v.id] = lists[a].title; meta[v.id] = v; } });
+      vids.forEach(function (v, vi) { if (!present[v.id]) { present[v.id] = lists[a].title; meta[v.id] = v; v.pos = vi; v.ord = a; } });
     }
     var ids = Object.keys(present);
     var dur = await ytDurations(ids.map(function (i) { return { id: i }; }));
@@ -467,14 +467,14 @@
       var ex = os.get().videos.find(function (x) { return x.ytId === id || (x.url || '').indexOf(id) >= 0; });
       if (ex) {
         kept++;
-        var want = Object.assign({}, ex, { ytId: id, category: String(ex.category || '').indexOf('📥') === 0 ? cat : ex.category });
+        var want = Object.assign({}, ex, { ytId: id, plPos: v.pos, plOrd: v.ord, category: String(ex.category || '').indexOf('📥') === 0 ? cat : ex.category });
         if (v.title && ex.title !== v.title) { want.title = v.title; titles++; }
-        if (JSON.stringify([want.ytId, want.category, want.title]) !== JSON.stringify([ex.ytId, ex.category, ex.title])) os.upsert('videos', want, want.title);
+        if (JSON.stringify([want.ytId, want.category, want.title, want.plPos, want.plOrd]) !== JSON.stringify([ex.ytId, ex.category, ex.title, ex.plPos, ex.plOrd])) os.upsert('videos', want, want.title);
         return;
       }
       if (tomb('videos')[id]) return; // você apagou este vídeo aqui: não volta
       // entra só na biblioteca (por categoria); a fila "Roteiro / Para assistir" é você quem escolhe
-      os.upsert('videos', { id: os.id(), url: url, kind: 'video', category: cat, lang: 'pt', title: v.title, notes: 'Importado do YouTube' + (v.channel ? ' · canal ' + v.channel : ''), minutes: dur[id], ytId: id }, v.title);
+      os.upsert('videos', { id: os.id(), url: url, kind: 'video', category: cat, lang: 'pt', title: v.title, notes: 'Importado do YouTube' + (v.channel ? ' · canal ' + v.channel : ''), minutes: dur[id], ytId: id, plPos: v.pos, plOrd: v.ord }, v.title);
       added++;
     });
     if (S.ytMirror !== false && ids.length) {
