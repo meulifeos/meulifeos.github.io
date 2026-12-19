@@ -18,6 +18,8 @@
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   var S = load();
+  // v57: o modo simples não trava mais o acesso permanente (a v56 gravava noServer ao entrar com o Google)
+  if (S.noServer) { delete S.noServer; save(); }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function LOS() { return window.__LOS; }
   function tokenOk() { return !!(S.token && S.exp && Date.now() < S.exp - 60000); }
@@ -578,7 +580,7 @@
     var h = '<div class="gi-top"><button class="gi-btn p" id="gi-x">← Voltar ao Life OS</button><button class="gi-btn" id="gi-x2" aria-label="Fechar">✕</button></div>' +
       '<div class="gi-row"><div><h2>Integrações com o Google</h2><div class="sub">' +
       (on ? 'Conectado' + (S.email ? ' como ' + esc(S.email) : '') + (S.server ? ' · acesso permanente: renova sozinho, sem pedir login' : ' · modo simples: o Google renova a cada 1 hora ao tocar na tela') : 'Entre com a sua conta Google para sincronizar Agenda, Tarefas, YouTube e Contatos') +
-      '</div></div><div>' + (on ? '<button class="gi-btn" id="gi-out">Desconectar</button>' : '<button class="gi-btn p" id="gi-in">Conectar com o Google</button>') + '</div></div>';
+      '</div></div><div>' + (on ? (!S.server && cloudSession() ? '<button class="gi-btn p" id="gi-perm">Ativar acesso permanente</button> ' : '') + '<button class="gi-btn" id="gi-out">Desconectar</button>' : '<button class="gi-btn p" id="gi-in">Conectar com o Google</button>') + '</div></div>';
     if (on) h += '<div class="gi-row"><span class="sub">Sincronizar automaticamente ao conectar: <input type="checkbox" id="gi-auto"' + (S.auto !== false ? ' checked' : '') + '></span><button class="gi-btn p" id="gi-all"' + dis + '>Sincronizar tudo</button></div>';
     var calUi = '<button class="gi-btn p" data-a="agenda"' + dis + '>Sincronizar Agenda</button><button class="gi-btn" data-a="callist"' + dis + '>Escolher agendas</button>';
     if (calState.list) {
@@ -597,6 +599,7 @@
   function bind() {
     var q = function (s) { return box.querySelector(s); };
     if (q('#gi-in')) q('#gi-in').onclick = connect;
+    if (q('#gi-perm')) q('#gi-perm').onclick = connect;
     if (q('#gi-out')) q('#gi-out').onclick = disconnect;
     if (q('#gi-all')) q('#gi-all').onclick = function () { syncAll(false); };
     if (q('#gi-auto')) q('#gi-auto').onchange = function (e) { S.auto = e.target.checked; save(); };
